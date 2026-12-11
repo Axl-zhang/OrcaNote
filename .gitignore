@@ -1,0 +1,7 @@
+node_modules/
+/evidence/
+/orca-jupyter-notebook-*.zip
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+

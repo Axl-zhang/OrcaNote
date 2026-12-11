@@ -1,0 +1,150 @@
+.top.notebook-toolbar {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 1px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 6px;
+  font: 10px/1.3 "Segoe UI", sans-serif;
+}
+
+.notebook-toolbar > button,
+.notebook-toolbar > details > summary {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 3px;
+  height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.notebook-toolbar .notebook-icon {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+}
+
+.notebook-toolbar .icon-goToFailed {
+  color: #f48771;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notebook-toolbar .icon-goToRunning {
+    animation: notebook-toolbar-spin 1.5s linear infinite;
+  }
+}
+
+@keyframes notebook-toolbar-spin {
+  to { transform: rotate(360deg); }
+}
+
+.notebook-toolbar .tool-divider {
+  height: 12px;
+  margin: 0 3px;
+}
+
+.notebook-toolbar button:enabled:hover,
+.notebook-toolbar summary:hover,
+.notebook-toolbar button[aria-pressed="true"],
+.notebook-toolbar details[open] > summary {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.notebook-toolbar :is(button, summary):focus-visible {
+  outline: 1px solid var(--orca-primary, #3994bc);
+  outline-offset: -1px;
+}
+
+.notebook-toolbar .kernel {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(28%, 190px);
+  margin-left: auto;
+}
+
+.notebook-toolbar .kernel span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notebook-toolbar .power-tools {
+  flex: none;
+}
+
+.notebook-toolbar > details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.notebook-toolbar summary::-webkit-details-marker { display: none; }
+
+.notebook-toolbar .power-tools > .menu {
+  left: auto;
+  right: 0;
+  gap: 1px;
+  width: max-content;
+  min-width: 160px;
+  max-width: calc(100vw - 12px);
+  max-height: min(70vh, 440px);
+  overflow: auto;
+  padding: 4px;
+  border-radius: 4px;
+  color-scheme: dark;
+  scrollbar-width: thin;
+}
+
+.notebook-toolbar .menu > :is(label, button) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 21px;
+  padding: 1px 6px;
+}
+
+.notebook-toolbar .menu > [data-collapse] {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .top.notebook-toolbar { gap: 0; }
+  .notebook-toolbar > button,
+  .notebook-toolbar > details > summary { gap: 2px; padding: 0 2px; }
+  .notebook-toolbar .notebook-icon { width: 12px; height: 12px; }
+  .notebook-toolbar .tool-divider { margin: 0 2px; }
+}
+
+/* Make room for the kernel name before folding the two default run groups. */
+@media (max-width: 940px) {
+  .notebook-toolbar > :nth-child(3 of [data-collapse="groups"]) { display: none; }
+  .notebook-toolbar .menu > :nth-child(3 of [data-collapse="groups"]) { display: flex; }
+}
+
+@media (max-width: 810px) {
+  .notebook-toolbar > [data-collapse="extras"] { display: none; }
+  .notebook-toolbar .menu > [data-collapse="extras"] { display: flex; }
+}
+
+@media (max-width: 635px) {
+  .notebook-toolbar > [data-collapse="groups"] { display: none; }
+  .notebook-toolbar .menu > [data-collapse="groups"] { display: flex; }
+}
+
+@media (max-width: 420px) {
+  .notebook-toolbar > [data-collapse="execute"] { display: none; }
+  .notebook-toolbar .menu > [data-collapse="execute"] { display: flex; }
+}
+
+@media (max-width: 285px) {
+  .notebook-toolbar > [data-collapse="insert"] { display: none; }
+  .notebook-toolbar .menu > [data-collapse="insert"] { display: flex; }
+  .notebook-toolbar .power-tools { position: static; }
+  .notebook-toolbar .power-tools > .menu { left: 4px; right: auto; }
+  .notebook-toolbar .kernel { max-width: 48%; }
+}

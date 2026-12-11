@@ -1,0 +1,57 @@
+.variable-panel {
+  flex: 0 1 clamp(150px, 32vh, 380px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 90px;
+  padding: 0;
+  overflow: hidden;
+  resize: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--orca-background, #191a1b);
+  font-size: 10px;
+}
+.variable-panel > header, .variable-panel > footer, .variable-actions, .variable-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.variable-panel > header, .variable-panel > footer {
+  flex: none;
+  padding: 4px 12px;
+  flex-wrap: wrap;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.variable-panel > header { border-bottom: 1px solid var(--line); }
+.variable-panel > header h2 { margin: 0 6px 0 0; font-size: inherit; font-weight: 600; }
+.variable-panel > header select, .variable-panel > header code { max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+.variable-actions { margin-left: auto; }
+.variable-panel > p, .variable-scroll > p { margin: 10px 12px; }
+.variable-panel > footer { gap: 20px; border-top: 1px solid var(--line); }
+.variable-panel button { padding: 2px 6px; }
+.variable-panel button:hover:enabled { background: var(--soft); }
+.variable-panel select { color-scheme: dark; background: var(--orca-background, #202122); }
+.variable-scroll { overflow: auto; min-height: 0; flex: 1; }
+.variable-scroll table { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: inherit; text-align: left; }
+.variable-scroll td, .variable-scroll th {
+  max-width: 44ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: pre;
+  font-weight: normal;
+  text-align: left;
+}
+.variable-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--orca-background, #222324);
+  font-weight: 600;
+}
+.variable-scroll tbody tr:hover { background: var(--soft); }
+.variable-scroll tbody th { font-family: "Cascadia Code", Consolas, monospace; }

@@ -1,0 +1,126 @@
+.remote-kernel-picker {
+  position: fixed;
+  inset: 0 0 auto;
+  width: min(540px, calc(100% - 24px));
+  max-height: calc(100% - 22px);
+  margin: 10px auto 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--orca-background, #191c20);
+  color: var(--orca-foreground, #d2d5da);
+  font: 10px/1.4 "Segoe UI", Arial, sans-serif;
+  box-shadow: 0 6px 20px #0005;
+}
+
+.remote-kernel-picker[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.remote-kernel-picker::backdrop {
+  background: transparent;
+}
+
+.rkp-header,
+.rkp-input-row,
+.rkp-list > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rkp-header {
+  padding: 0 2px 4px;
+}
+
+.rkp-header strong,
+.rkp-selected {
+  flex-shrink: 0;
+}
+
+.rkp-context,
+.rkp-entry-name,
+.rkp-entry-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rkp-context,
+.rkp-entry-path,
+.rkp-message {
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.rkp-header button,
+.rkp-input-row button {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 2px 5px;
+}
+
+.rkp-header button:hover,
+.rkp-input-row button:hover {
+  background: var(--soft);
+}
+
+.rkp-cancel,
+.rkp-selected {
+  margin-left: auto;
+}
+
+.rkp-input-row input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 5px 7px;
+}
+
+.remote-kernel-picker :focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.rkp-input-row svg {
+  display: block;
+}
+
+.rkp-list {
+  overflow-y: auto;
+  min-height: 0;
+  max-height: 42vh;
+  margin-top: 4px;
+  scrollbar-width: thin;
+}
+
+.rkp-list > button {
+  width: 100%;
+  min-height: 23px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  text-align: left;
+}
+
+.rkp-list > button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 27%, transparent);
+}
+
+.rkp-list svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.rkp-entry-name {
+  flex-shrink: 0;
+  max-width: calc(100% - 35px);
+}
+
+.rkp-message {
+  padding: 5px 6px 0;
+  overflow-wrap: anywhere;
+}

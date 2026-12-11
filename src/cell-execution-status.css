@@ -1,0 +1,88 @@
+.cell-execution-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding: 0 38px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: #bfbfbf;
+  background: #191a1b;
+  font: 10px/1 "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+article:has(> .cell-execution-status) > :is(.code, .edit) {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+article:has(> .cell-execution-status) .python-source .source-preview {
+  padding-bottom: 8px;
+}
+
+article > :is(.code, .edit) ~ .cell-execution-status {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.cell-execution-status > svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: inherit;
+}
+
+/* Keep the running marker in the gutter when a long input fills the viewport. */
+.cell-execution-gutter {
+  position: relative;
+  height: 0;
+  width: 0;
+  pointer-events: none;
+}
+.cell-execution-gutter[data-running="true"] {
+  position: sticky;
+  bottom: 3px;
+}
+.cell-execution-gutter > span {
+  position: absolute;
+  bottom: 2px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 14px;
+  color: #a1a1a1;
+  font: 10px/14px Consolas, monospace;
+}
+.cell-execution-gutter .notebook-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.cell-execution-status .cell-execution-check { color: #89d185; }
+.cell-execution-status .icon-goToFailed { color: #f48771; }
+.cell-execution-status .icon-interrupt { color: #cca700; }
+
+.cell-execution-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell-execution-status .icon-goToRunning,
+  .cell-execution-gutter .icon-goToRunning {
+    animation: cell-execution-spin 1.5s linear infinite;
+  }
+}
+
+@keyframes cell-execution-spin {
+  to { transform: rotate(360deg); }
+}

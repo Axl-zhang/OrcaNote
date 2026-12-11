@@ -1,0 +1,31 @@
+{
+  "name": "jupyter",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "orca plugin test jupyter-notebook --json",
+    "build": "node build.mjs",
+    "test:kernel": "node tests/verify-kernel.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@jupyterlab/services": "^7.6.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "dompurify": "^3.5.1",
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.1",
+    "marked": "^18.4.1",
+    "monaco-editor": "^0.52.2",
+    "plotly.js-basic-dist-min": "^4.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "highlight.js": "^11.12.0",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.2"
+  },
+  "private": true
+}

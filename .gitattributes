@@ -1,0 +1,2 @@
+# Preserve the release inputs, including Python source embedded by esbuild, byte for byte.
+* -text

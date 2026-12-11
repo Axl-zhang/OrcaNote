@@ -1,0 +1,3 @@
+# Jupyter Notebook
+
+Install this folder using Orca Plugin Install. Open an .ipynb file or create a Jupyter Notebook from the tab menu. Select Kernel lets you explicitly choose a local Python kernel or an authenticated Jupyter Server. For SSH workspaces, choose the remote Python interpreter from the notebook toolbar. Installation, examples, and development commands are in the [OrcaNote README](https://github.com/Axl-zhang/OrcaNote#readme).

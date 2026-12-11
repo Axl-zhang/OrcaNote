@@ -1,0 +1,173 @@
+{
+  "manifestVersion": 2,
+  "id": "jupyter-workbook",
+  "name": "Jupyter Notebook",
+  "version": "0.1.12",
+  "description": "Edit Jupyter notebooks and run cells in a selected local or server kernel.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {"id": "remote-notebook", "title": "Remote Notebook", "icon": "book", "entry": "editor/remote.html", "whenHidden": "keep"}
+    ],
+    "customEditors": [
+      {
+        "id": "jupyter-notebook",
+        "title": "Jupyter Notebook",
+        "extensions": [
+          ".ipynb"
+        ],
+        "entry": "editor/index.html",
+        "frame": "isolated"
+      }
+    ],
+    "newFiles": [
+      {
+        "title": "Jupyter Notebook",
+        "template": "empty.ipynb",
+        "id": "notebook",
+        "extension": ".ipynb"
+      }
+    ],
+    "settings": [
+      {
+        "key": "groupsEnabled",
+        "title": "Enable Notebook Run Groups",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "groupCount",
+        "title": "Notebook Run Group Count",
+        "type": "integer",
+        "default": 2,
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "key": "runIconsOnCell",
+        "title": "Run Group Icons on Cell Toolbar",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "runIconsOnEditorToolbar",
+        "title": "Run Group Icons on Notebook Toolbar",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "runIconsInExecute",
+        "title": "Run Group Icons in Execute Menu",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "kernelManagementEnabled",
+        "title": "Enable Kernel Management",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "inspectKernelMessages",
+        "title": "Inspect Kernel Messages",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "contextualHelpEnabled",
+        "title": "Enable Contextual Help",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "detailLevel",
+        "title": "Contextual Help Detail Level",
+        "type": "string",
+        "default": "normal",
+        "enum": [
+          "normal",
+          "verbose"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "id": "kernel-management",
+        "title": "Jupyter: Kernel Management",
+        "when": "workspace"
+      },
+      {
+        "id": "contextual-help",
+        "title": "Jupyter: Open Contextual Help",
+        "when": "workspace"
+      },
+      {
+        "id": "kernel-messages",
+        "title": "Jupyter: Inspect Kernel Messages",
+        "when": "workspace"
+      },
+      {
+        "id": "execute-group-1",
+        "title": "Jupyter: Execute Group 1",
+        "when": "workspace"
+      },
+      {
+        "id": "add-group-1",
+        "title": "Jupyter: Add Group 1",
+        "when": "workspace"
+      },
+      {
+        "id": "remove-group-1",
+        "title": "Jupyter: Remove Group 1",
+        "when": "workspace"
+      },
+      {
+        "id": "execute-group-2",
+        "title": "Jupyter: Execute Group 2",
+        "when": "workspace"
+      },
+      {
+        "id": "add-group-2",
+        "title": "Jupyter: Add Group 2",
+        "when": "workspace"
+      },
+      {
+        "id": "remove-group-2",
+        "title": "Jupyter: Remove Group 2",
+        "when": "workspace"
+      },
+      {
+        "id": "execute-group-3",
+        "title": "Jupyter: Execute Group 3",
+        "when": "workspace"
+      },
+      {
+        "id": "add-group-3",
+        "title": "Jupyter: Add Group 3",
+        "when": "workspace"
+      },
+      {
+        "id": "remove-group-3",
+        "title": "Jupyter: Remove Group 3",
+        "when": "workspace"
+      }
+    ]
+  },
+  "main": "kernel.mjs",
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ]
+}
