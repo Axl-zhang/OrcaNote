@@ -221,6 +221,14 @@ try {
   assert.equal(notebook.cells[3].execution_count, null);
   assert.equal(command("Go To").title, "Go to Most Recently Failed Cell");
   const interrupted = structuredClone(notebook.cells);
+  command("Collapse Code Inputs").click();
+  await wait(() => command("Expand Code Inputs"));
+  assert.equal(window.document.querySelector("article .python-source"), null);
+  assert.equal(cell("heading").querySelector(".markdown h1").textContent, "Validation");
+  assert.equal(cell("seed").querySelector(".result pre").textContent, "17\n");
+  command("Expand Code Inputs").click();
+  await wait(() => cell("seed").querySelector(".python-source"));
+  assert.deepEqual(structuredClone(notebook.cells), interrupted);
   command("Clear All Outputs").click();
   await wait(() => command("Clear All Outputs").disabled && !command("Go To"));
   assert.equal(window.document.querySelector(".cell-execution-status"), null);

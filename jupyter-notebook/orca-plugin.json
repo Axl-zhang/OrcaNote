@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "jupyter-workbook",
   "name": "Jupyter Notebook",
-  "version": "0.1.12",
+  "version": "0.1.14",
   "description": "Edit Jupyter notebooks and run cells in a selected local or server kernel.",
   "engines": {
     "orca": ">=1.4.291"

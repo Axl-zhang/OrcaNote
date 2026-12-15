@@ -3,14 +3,21 @@ const htmlTags =
   "p br hr table thead tbody tr th td blockquote ul ol li pre code strong em del h1 h2 h3 h4 h5 h6 b i details summary".split(
     " ",
   );
-export function clean(html: string) {
+export function clean(html: string, outputImages = false) {
   const fragment = DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: htmlTags,
-    ALLOWED_ATTR: ["colspan", "rowspan", "align"],
+    ALLOWED_TAGS: outputImages ? [...htmlTags, "img"] : htmlTags,
+    ALLOWED_ATTR: ["colspan", "rowspan", "align", ...(outputImages ? ["src", "alt"] : [])],
     RETURN_DOM_FRAGMENT: true,
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
   });
+  // Keep only embedded raster output. Assign indices before table pagination.
+  let index = 0;
+  for (const img of fragment.querySelectorAll("img")) {
+    if (/^data:image\/(?:png|jpeg);base64,[a-z\d+/=\s]+$/i.test(img.getAttribute("src") || "")) {
+      img.dataset.outputImageIndex = String(index++);
+    } else img.remove();
+  }
   for (const cell of fragment.querySelectorAll("[align]")) {
     if (!cell.matches("th,td") || !["left", "center", "right"].includes(cell.getAttribute("align") || ""))
       cell.removeAttribute("align");

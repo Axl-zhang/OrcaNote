@@ -21,6 +21,12 @@ const html = clean(
 );
 assert.ok(html.includes('colspan="2">289'));
 assert.doesNotMatch(html, /<script|<button|style=/);
+const images = '<img src="data:image/png;base64,YQ=="><img src="relative.png"><img src="data:image/jpeg;base64,Yg==">';
+assert.doesNotMatch(clean(images), /<img/);
+const output = document.createElement("div");
+output.innerHTML = clean(images, true);
+assert.deepEqual([...output.querySelectorAll("img")].map(img => img.dataset.outputImageIndex), ["0", "1"]);
+assert.doesNotMatch(output.innerHTML, /relative\.png/);
 const svg = cleanSvg(
   '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="1"/><image href="./fixture.png"/><foreignObject><p>Ignore</p></foreignObject></svg>',
 );

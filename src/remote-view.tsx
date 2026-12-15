@@ -33,7 +33,7 @@ export function RemoteNotebook({App,rpc,decode,onExit,target}) {
       let r;
       do {await wait(400);r=await rpc("paired-info");}while(!r.info);
       const raw=await download(rpc,"paired-read",r.transfer);
-      const doc={remote:r.info,value:decode(raw),readOnly:false,dirty:false,onReplace:()=>({dispose(){}}),
+      const doc={remote:{...r.info,environment:location.host,workspace:location.workspace},value:decode(raw),readOnly:false,dirty:false,onReplace:()=>({dispose(){}}),
         change(value){doc.value=value;doc.dirty=true;},
         async flush(){
           if(doc.saving)return doc.saving;

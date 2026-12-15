@@ -121,6 +121,14 @@
 }
 
 /* Make room for the kernel name before folding the two default run groups. */
+@media (max-width: 1130px) {
+  .notebook-toolbar > [data-collapse="inputs"] { font-size: 0; gap: 0; padding-inline: 4px; }
+}
+@media (max-width: 285px) {
+  .notebook-toolbar > [data-collapse="inputs"] { display: none; }
+  .notebook-toolbar .menu > [data-collapse="inputs"] { display: flex; }
+}
+
 @media (max-width: 940px) {
   .notebook-toolbar > :nth-child(3 of [data-collapse="groups"]) { display: none; }
   .notebook-toolbar .menu > :nth-child(3 of [data-collapse="groups"]) { display: flex; }

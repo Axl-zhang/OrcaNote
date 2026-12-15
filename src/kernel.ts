@@ -13,6 +13,7 @@ import { KernelConnection } from "@jupyterlab/services/lib/kernel/default";
 import WS from "ws";
 import {pairedHosts, pairedRoots, openPaired, openTab, tabTarget} from "./paired";
 import {resolveNativeTarget} from "./native-target";
+import {clipboardRequests} from "./windows-clipboard";
 import {kernelPreferences, scopeForLocation} from "./kernel-preference";
 import {variableExpression, decodeVariableReply} from "./variable-query";
 
@@ -345,6 +346,7 @@ async function remote(input) {
   };
 }
 export default function activate(orca) {
+  const clipboard = clipboardRequests();
   let activeEditor = null;
   let palette = null;
   const preferences = kernelPreferences(orca.storage);
@@ -394,6 +396,16 @@ export default function activate(orca) {
       throw Error("Invalid notebook instance.");
     const key = panel.id + "|" + input.editorInstance;
     try {
+      if (input.op === "clipboard-text" || input.op === "clipboard-image-part") return await clipboard(key, input);
+      if (input.op === "image-location") {
+        const location = await resolveNativeTarget(panel, input.editorInstance, orca.storage);
+        const bound = sessions.get(key)?.scope;
+        if (location.kind === "paired" && bound?.kind === "paired") {
+          const match = location.candidates.find(c => c.path === bound.path && c.host === bound.host && c.workspace === bound.workspace);
+          if (match) return {kind:"paired", candidates:[match]};
+        }
+        return location;
+      }
       if (input.op === "native-target") {
         return await locate(key, panel, input.editorInstance);
       }

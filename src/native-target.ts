@@ -68,14 +68,14 @@ export async function resolveNativeTarget(panel, editorInstance: string, storage
     });
     path = result.stdout;
   } catch {
-    return unresolved("The notebook header could not be read. Reopen Select Kernel in its visible tab.");
+    return unresolved("The notebook header could not be read in this editor tab.");
   }
   return resolveNotebookPath(path, storage);
 }
 
 export async function resolveNotebookPath(path: string, storage?) {
   if (!/\.ipynb$/i.test(path) || /[\x00-\x1f]/.test(path))
-    return unresolved("The notebook path is unavailable. Reopen Select Kernel in its visible tab.");
+    return unresolved("Orca did not expose a notebook filename in this editor tab.");
   if (/^(?:[A-Za-z]:[\\/]|\\\\)/.test(path)) {
     // The SDK's current workspace follows focus, which may already be in a
     // different pane. Only share a default when this path identifies one root.
@@ -93,7 +93,7 @@ export async function resolveNotebookPath(path: string, storage?) {
 
   // List paired workspace *metadata* only. Paths can be identical on several
   // hosts or belong to nested workspaces. The picker displays each identity.
-  const environments = await pairedEnvironments();
+  const environments = await pairedEnvironments().catch(() => []);
   const listings = await Promise.allSettled(environments.map(async host => {
     const fingerprint = value => createHash("sha256").update(value).digest("hex");
     const indexKey = "kernel.roots." + fingerprint(host.id);
@@ -121,5 +121,5 @@ export async function resolveNotebookPath(path: string, storage?) {
   const candidates = listings.flatMap(listing => listing.status === "fulfilled" ? listing.value.candidates : []);
   if (candidates.length) return {kind: "paired" as const, candidates,
     requiresConfirmation:listings.some(listing => listing.status === "rejected" || listing.value.confirm)};
-  return unresolved("Connect the Orca SSH workspace containing " + path + " and reopen Select Kernel.");
+  return {...unresolved("Orca could not confirm the paired SSH workspace containing this file."), path};
 }

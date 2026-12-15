@@ -14,10 +14,10 @@ function math(text: string, displayMode: boolean) {
     maxExpand: 200,
   });
 }
-export function Markdown({ text }: { text: string }) {
+export function Markdown({ text, outputImages = false }: { text: string; outputImages?: boolean }) {
   const html = React.useMemo(() => {
     const root = document.createElement("div");
-    root.innerHTML = clean(marked.parse(text, { async: false }) as string);
+    root.innerHTML = clean(marked.parse(text, { async: false }) as string, outputImages);
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -40,7 +40,7 @@ export function Markdown({ text }: { text: string }) {
       }
     }
     return root.innerHTML;
-  }, [text]);
+  }, [text, outputImages]);
   return (
     <div className="markdown" dangerouslySetInnerHTML={{ __html: html }} />
   );
@@ -49,7 +49,7 @@ function TableHtml({ html }) {
   const [page, set] = useState(0);
   const parsed = React.useMemo(() => {
     const el = document.createElement("div");
-    el.innerHTML = clean(html);
+    el.innerHTML = clean(html, true);
     return el;
   }, [html]);
   const table = parsed.querySelector("tbody"),
@@ -208,7 +208,7 @@ export function Output({ item: o }) {
     );
   }
   if (d["text/html"]) return <TableHtml html={str(d["text/html"])} />;
-  if (d["text/markdown"]) return <Markdown text={str(d["text/markdown"])} />;
+  if (d["text/markdown"]) return <Markdown text={str(d["text/markdown"])} outputImages />;
   if (d["text/latex"])
     return (
       <span

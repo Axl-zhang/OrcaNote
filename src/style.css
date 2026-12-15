@@ -410,3 +410,119 @@ article.active::before { left: -38px; }
 article.active[data-type="markdown"]::before { bottom: 13px; }
 .markdown table { position: relative; top: 10px; margin-bottom: 26px; }
 .markdown td, .markdown th { padding-block: 4.5px; }
+
+article[data-type="markdown"] .bar {
+  position: relative;
+  inset: auto;
+  height: auto;
+  margin: 0 0 4px;
+  padding: 0;
+}
+article[data-type="markdown"] .ops {
+  max-width: 100%;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 28px;
+}
+article[data-type="markdown"] .bar > .cell-fold { left: -32px; top: 4px; }
+article[data-type="markdown"] .bar > .run-menu { left: -17px; top: 4px; }
+article[data-type="markdown"] .markdown { overflow-wrap: anywhere; }
+
+/* Same anchors as the expanded cell. Only the marker and trailing controls
+   need to move sideways when the input no longer separates their rows. */
+article[data-compact-code] .bar {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: 22px max-content minmax(23px, max-content) max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+  height: auto;
+  min-height: 18px;
+  margin-left: -34px;
+  padding: 0;
+}
+article[data-compact-code] .bar > * { grid-row: 1; }
+article[data-compact-code] .bar:has(.cell-execution-status)::before {
+  content: "";
+  position: absolute;
+  grid-area: 1 / 4 / 2 / -1;
+  inset: 0 0 auto;
+  height: 18px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #191a1b;
+  z-index: -1;
+}
+article[data-compact-code] .bar > .cell-run {
+  grid-column: 1;
+  position: absolute;
+  inset: 4px auto auto 0;
+  padding-bottom: 1px;
+}
+article[data-compact-code] .bar > .run-menu {
+  grid-column: 2;
+  position: relative;
+  inset: 3px auto auto;
+  margin-left: 2px;
+}
+article[data-compact-code] .bar > .cell-fold {
+  inset: 26px auto auto 6px;
+}
+article[data-compact-code] .cell-execution-gutter {
+  grid-column: 3;
+  position: static;
+  width: auto;
+  height: 14px;
+  margin: 2px 0 0 2px;
+  display: flex;
+  align-items: center;
+}
+article[data-compact-code] .cell-execution-gutter > span {
+  position: static;
+  white-space: nowrap;
+}
+article[data-compact-code] .bar > .cell-execution-status {
+  grid-column: 4;
+  padding: 0;
+  margin-inline: 2px;
+  background: transparent;
+  border: 0;
+}
+article[data-compact-code] .bar .ops {
+  grid-column: 5;
+  order: 0;
+  margin-top: -17px;
+  padding-block: 1.5px;
+  width: max-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 28px;
+}
+article[data-compact-code] .bar:not(:has(.cell-execution-status)) .ops { margin-left: 3px; }
+article[data-compact-code]:not(:has(.result)) { min-height: 50px; }
+@media (max-width: 285px) {
+  article[data-compact-code] .cell-more .menu { left: auto; right: 0; }
+}
+@media (max-width: 200px) {
+  /* Leave one full action button beside the marker even in a narrow split. */
+  article[data-compact-code] .bar { margin-right: -8px; }
+  article[data-compact-code] .run-menu > summary { padding-inline: 0; }
+  article[data-compact-code] .bar > .cell-execution-status { gap: 2px; }
+  article[data-compact-code] .bar .ops { padding-inline: 0; min-width: 25px; }
+}
+
+.image-menu {
+  position: fixed;
+  z-index: 12;
+  display: grid;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #202122;
+  box-shadow: 0 4px 12px #0006;
+}
+.image-menu button { text-align: left; background: transparent; border: none; }
+.image-menu button:hover, .image-menu button:focus-visible { background: var(--line); }

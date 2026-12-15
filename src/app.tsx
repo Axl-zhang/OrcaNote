@@ -17,6 +17,7 @@ import {
   headings,
 } from "../jupyter-notebook/editor/model";
 import { Markdown, Output } from "./render";
+import { ImageMenu } from "./image-menu";
 import { Preview, useCellViewport } from "./preview";
 import { ExtraTools } from "./extras";
 import { download } from "./paired-transfer";
@@ -145,6 +146,7 @@ const Cell = memo(function Cell({
   ops,
   chosen,
   collapsed,
+  inputsHidden,
   groups,
   groupIcons,
   executeIcons,
@@ -157,12 +159,21 @@ const Cell = memo(function Cell({
     type = cell.cell_type;
   const act = (op) => ops.current.action(op, id);
   const vp = useCellViewport(editing || active, initialVisible);
+  const compactCode = type === "code" && (inputsHidden || collapsed);
+  const executionMarker = !collapsed && type === "code" && (status?.state === "running" || cell.execution_count != null) && (
+    <div className="cell-execution-gutter" data-running={status?.state === "running"}>
+      {status?.state === "running"
+        ? <span title="Executing cell"><Icon name="goToRunning" /></span>
+        : <span title={"Execution count: " + cell.execution_count}>[{cell.execution_count}]</span>}
+    </div>
+  );
   return (
     <article
       ref={vp.ref}
       style={vp.visible ? undefined : { height: vp.height }}
       data-cell={id}
       data-type={type}
+      data-compact-code={compactCode || undefined}
       tabIndex={-1}
       className={chosen ? "active" : ""}
       onClick={(e) => ops.current.select(id, e.shiftKey && !editing)}
@@ -194,10 +205,15 @@ const Cell = memo(function Cell({
             <button className="cell-fold" title={collapsed ? "Expand cell" : "Collapse cell"} aria-label={collapsed ? "Expand cell" : "Collapse cell"} onClick={() => act("fold")}>
               <Icon name={collapsed ? "unfold" : "fold"} />
             </button>
+            {compactCode && executionMarker}
+            {compactCode && <CellExecutionStatus cell={cell} runtime={status} />}
             <span className="ops" role="toolbar" aria-label="Cell actions">
               <button draggable onDragStart={() => (ops.current.drag = id)} title="Drag cell" aria-label="Drag cell"><Icon name="grip" /></button>
               {[["edit", "Edit cell"], ["copy", "Duplicate cell"]].map(([op, label]) => (
-                <button key={op} title={label} aria-label={label} disabled={readOnly} onClick={() => act(op)}><Icon name={op} /></button>
+                <button key={op} title={label} aria-label={label} disabled={readOnly} onClick={event => {
+                  event.stopPropagation();
+                  act(op);
+                }}><Icon name={op} /></button>
               ))}
               <details className="cell-more" onClick={(event) => event.stopPropagation()}>
                 <summary title="More cell actions" aria-label="More cell actions"><Icon name="more" /></summary>
@@ -222,7 +238,7 @@ const Cell = memo(function Cell({
               })}
             </span>
           </div>
-          {!collapsed && (
+          {!collapsed && !(inputsHidden && type === "code") && (
             <>
               {editing && type === "code" ? (
                 <Code text={text} onChange={(s) => ops.current.change(id, s)} onCursor={(code, offset) => ops.current.cursor(id, code, offset)} />
@@ -252,17 +268,13 @@ const Cell = memo(function Cell({
               {type === "code" && <span className="cell-language">Python</span>}
             </>
           )}
-          {type === "code" && <CellExecutionStatus cell={cell} runtime={status} />}
-          {!collapsed && type === "code" && (status?.state === "running" || cell.execution_count != null) && (
-            <div className="cell-execution-gutter" data-running={status?.state === "running"}>
-              {status?.state === "running"
-                ? <span title="Executing cell"><Icon name="goToRunning" /></span>
-                : <span title={"Execution count: " + cell.execution_count}>[{cell.execution_count}]</span>}
-            </div>
-          )}
+          {type === "code" && !compactCode && <CellExecutionStatus cell={cell} runtime={status} />}
+          {!compactCode && executionMarker}
           {!collapsed && type === "code" && Array.isArray(cell.outputs) && cell.outputs.length > 0 && (
             <div className="result">
-              {cell.outputs.map((o, i) => <Output item={o} key={i} />)}
+              {cell.outputs.map((o, i) => <div key={i} onContextMenu={(event) => ops.current.imageMenu(event, cell, i)}>
+                <Output item={o} />
+              </div>)}
             </div>
           )}
         </>
@@ -281,6 +293,14 @@ function hasExecutionRecord(cell) {
 function App({ session, openRemote }) {
   const [identity, setIdentity] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [inputsHidden, hideInputs] = useState(false);
+  const [imageMenu, setImageMenu] = useState(null);
+  const [imageNotice, setImageNotice] = useState(null);
+  useEffect(() => {
+    if (!imageNotice) return;
+    const timer = setTimeout(() => setImageNotice(null), 8000);
+    return () => clearTimeout(timer);
+  }, [imageNotice]);
   const [nb, show] = useState(session.value),
     doc = useRef(nb),
     [selected, sel] = useState(nb.cells[0] ? key(nb.cells[0]) : ""),
@@ -505,6 +525,7 @@ function App({ session, openRemote }) {
     put({ ...doc.current, cells });
     sel(key(c));
     multi([]);
+    if (type === "code") hideInputs(false);
     edit(key(c));
   }
   function move(id, to) {
@@ -698,6 +719,7 @@ function App({ session, openRemote }) {
     }
     if (i < 0) return;
     if (op === "edit") {
+      if (cells[i].cell_type === "code") hideInputs(false);
       sel(id);
       edit(id);
       return;
@@ -762,6 +784,16 @@ function App({ session, openRemote }) {
   }
   ops.current = {
     ...ops.current,
+    imageMenu(event, cell, outputIndex) {
+      const image = event.target.closest(".js-plotly-plot") || event.target.closest("img");
+      if (!image) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const cellIndex = doc.current.cells.indexOf(cell);
+      if (cellIndex < 0) return;
+      setImageMenu({image, x:event.clientX, y:event.clientY, cellId:cell.id, cellIndex, outputIndex,
+        imageIndex:Number(image.dataset.outputImageIndex || 0)});
+    },
     select,
     action,
     cursor: (id, code, offset) => setCursor({ id, code, offset }),
@@ -777,7 +809,7 @@ function App({ session, openRemote }) {
       const mod = e.ctrlKey || e.metaKey,
         k = e.key.toLowerCase(),
         target = e.target;
-      if (target.closest("aside,input,select,.dialog,.power-tools,.restart-confirm")) return;
+      if (target.closest("aside,input,select,.dialog,.power-tools,.restart-confirm,.image-menu")) return;
       if (k === "s" && mod) {
         if (session.remote) {e.preventDefault();e.stopImmediatePropagation();saveRemote();}
         else session.flush().catch((e) => setStatus(e.message));
@@ -1026,6 +1058,9 @@ function App({ session, openRemote }) {
   const goTo = navigationCell && toolbarButton("Go To", executingCell ? "goToRunning" : "goToFailed",
     () => goToCell(navigationCell), false, "execute", {title:navigationTitle});
   const tools = [
+    toolbarButton(inputsHidden ? "Expand Code Inputs" : "Collapse Code Inputs", inputsHidden ? "unfold" : "fold",
+      () => hideInputs(value => !value), false, "inputs", {"aria-pressed":inputsHidden,
+        title:inputsHidden ? "Expand Code Inputs" : "Collapse Code Inputs"}),
     toolbarButton("View data", "viewData", () => toggleViewer("data"), busy || connecting, "extras", {"aria-pressed":viewer === "data"}),
     toolbarButton("Jupyter Variables", "variables", () => toggleViewer("variables"), busy || connecting, "extras", {"aria-pressed":viewer === "variables"}),
     toolbarButton("Outline", "outline", () => toggle(!outline), false, "extras", {"aria-pressed":outline}),
@@ -1039,6 +1074,8 @@ function App({ session, openRemote }) {
         : "");
   return (
     <div className="app">
+      {imageMenu && <ImageMenu target={imageMenu} rpc={rpc} remote={session.remote}
+        report={message => setImageNotice({message})} close={() => setImageMenu(null)} />}
       <nav className="top notebook-toolbar" aria-label={"Notebook kernel picker " + editorInstance}>
         {inserts}
         <span className="tool-divider" data-collapse="insert" aria-hidden="true" />
@@ -1251,9 +1288,9 @@ function App({ session, openRemote }) {
         }}>{paletteAction.command.replace(/^./, (char) => char.toUpperCase()).replaceAll("-", " ")} in this notebook</button>
         <button onClick={() => setPaletteAction(null)}>Cancel</button>
       </div>}
-      {(connectionNotice || status) && (
+      {(imageNotice || connectionNotice || status) && (
         <div role="status" className="status">
-          {connectionNotice || status}
+          {imageNotice?.message || connectionNotice || status}
         </div>
       )}
       <div className="layout">
@@ -1286,6 +1323,7 @@ function App({ session, openRemote }) {
               chosen={selected === key(c) || selection.includes(key(c))}
               editing={editing === key(c)}
               collapsed={folded.has(key(c))}
+              inputsHidden={inputsHidden}
               status={runtime[key(c)]}
               groups={groups}
               groupIcons={groupIcons}
