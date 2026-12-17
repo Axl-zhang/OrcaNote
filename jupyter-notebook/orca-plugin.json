@@ -1,9 +1,10 @@
 {
   "manifestVersion": 2,
   "id": "jupyter-workbook",
-  "name": "Jupyter Notebook",
-  "version": "0.1.14",
-  "description": "Edit Jupyter notebooks and run cells in a selected local or server kernel.",
+  "name": "OrcaNote",
+  "version": "0.1.15",
+  "license": "MIT",
+  "description": "Edit Jupyter notebooks, run cell groups and inspect variables using local Python, SSH workspaces or Jupyter Server.",
   "engines": {
     "orca": ">=1.4.291"
   },

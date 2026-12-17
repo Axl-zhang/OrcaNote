@@ -10,13 +10,15 @@
 
 ## 安装并跑通第一个单元
 
-在已安装 Orca 桌面端的电脑上运行。仓库包含构建好的插件。
+[Orca 社区插件市场](https://orca.dev/plugins/Axl-zhang/OrcaNote)
+
+在运行 Orca 桌面端的电脑上执行以下命令，安装最新发布版。
 
 ```sh
-git clone https://github.com/Axl-zhang/OrcaNote.git
-cd OrcaNote
-orca plugin install ./jupyter-notebook --json
+orca plugin install Axl-zhang/OrcaNote --json
 ```
+
+GitHub 和社区市场安装的插件 ID 为 `axl-zhang.jupyter-workbook`。如果已经从目录安装过 `local.jupyter-workbook`，请只启用其中一个版本。
 
 首次安装时，核对权限，再执行 Orca 返回的带 `--approve` 的命令。插件要求 Orca 1.4.291 或更高版本，已在 Windows Orca 1.4.301 验证。
 

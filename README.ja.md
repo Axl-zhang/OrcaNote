@@ -10,13 +10,15 @@ Orca の SSH ワークスペースで Jupyter Notebook を開き、プロジェ�
 
 ## インストールしてセルを実行する
 
-Orca デスクトップをインストールしたコンピューターで実行します。リポジトリにはビルド済みのプラグインが含まれています。
+[Orca コミュニティのプラグイン一覧](https://orca.dev/plugins/Axl-zhang/OrcaNote)
+
+Orca デスクトップ版を使う PC で、次のコマンドを実行して最新版をインストールします。
 
 ```sh
-git clone https://github.com/Axl-zhang/OrcaNote.git
-cd OrcaNote
-orca plugin install ./jupyter-notebook --json
+orca plugin install Axl-zhang/OrcaNote --json
 ```
+
+GitHub とコミュニティ版の ID は `axl-zhang.jupyter-workbook` です。フォルダから `local.jupyter-workbook` をインストール済みの場合は、片方だけを有効にしてください。
 
 初回インストール時は権限を確認し、Orca が表示する `--approve` 付きのコマンドを実行します。必要な Orca のバージョンは 1.4.291 以降です。Windows 版 Orca 1.4.301 で動作確認しています。
 

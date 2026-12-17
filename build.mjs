@@ -30,7 +30,18 @@ await bundle({
   format: "iife",
   target: "es2022",
   minify: true,
-  loader: { ".ttf": "dataurl", ".woff": "dataurl", ".woff2": "dataurl" },
+  loader: { ".woff2": "dataurl" },
+  plugins: [{
+    name: "katex-woff2",
+    setup(builder) {
+      // Orca's Chromium supports WOFF2. Keep one copy of each math font.
+      builder.onLoad({ filter: /[\\/]katex\.min\.css$/ }, async ({ path }) => {
+        const css = await fs.readFile(path, "utf8");
+        const contents = css.replace(/,\s*url\([^)]*\.(?:ttf|woff)\)\s*format\([^)]+\)/g, "");
+        return { contents, loader: "css" };
+      });
+    },
+  }],
   define: { "process.env.NODE_ENV": '"production"' },
 });
 await bundle({
@@ -46,11 +57,17 @@ await fs.copyFile(
   "node_modules/plotly.js-basic-dist-min/plotly-basic.min.js",
   out + "/editor/plotly.min.js",
 );
-const notices = [];
+// The scoped npm packages omit their project-level license files.
+const notices = [
+  "@jupyterlab/* — https://github.com/jupyterlab/jupyterlab/blob/v4.6.7/LICENSE",
+  await fs.readFile("licenses/jupyterlab.txt", "utf8"),
+  "@lumino/* — https://github.com/jupyterlab/lumino/blob/6586ee6a167e39a2fb8e1e0a0056919fd0e65044/LICENSE",
+  await fs.readFile("licenses/lumino.txt", "utf8"),
+];
 for (const name of [...packages].sort()) {
   const dir = "node_modules/" + name;
   const paths = (await fs.readdir(dir)).filter((n) =>
-    /^licen[sc]e|^copying|^notice/i.test(n),
+    /^(?:licen[sc]e|copying|notice|thirdpartynotices)/i.test(n),
   );
   const meta = JSON.parse(await fs.readFile(dir + "/package.json", "utf8"));
   notices.push(name + " " + meta.version + " (" + meta.license + ")");

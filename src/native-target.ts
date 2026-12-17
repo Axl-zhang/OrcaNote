@@ -26,10 +26,10 @@ foreach ($process in @(Get-Process -Name Orca -ErrorAction SilentlyContinue | Wh
     if ($item.Current.IsOffscreen) { continue }
     $frame = $item
     for ($i = 0; $i -lt 8 -and $frame; $i++) {
-      if ($frame.Current.Name -ceq 'Jupyter Notebook' -and $frame.Current.ControlType -eq [System.Windows.Automation.ControlType]::Group) { break }
+      if ($frame.Current.Name -cin @('Jupyter Notebook', 'OrcaNote') -and $frame.Current.ControlType -eq [System.Windows.Automation.ControlType]::Group) { break }
       $frame = $walker.GetParent($frame)
     }
-    if (!$frame -or $frame.Current.Name -cne 'Jupyter Notebook') { continue }
+    if (!$frame -or $frame.Current.Name -cnotin @('Jupyter Notebook', 'OrcaNote')) { continue }
     $pane = $walker.GetParent($frame)
     if (!$pane) { continue }
     # Only siblings of the guest are eligible. Read the native button's title,

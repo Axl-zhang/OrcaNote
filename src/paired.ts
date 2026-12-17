@@ -4,7 +4,8 @@ import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {homedir} from "node:os";
 import {randomUUID,createHash} from "node:crypto";
 import {deflateSync, inflateSync} from "node:zlib";
-import {join,posix} from "node:path";
+import {basename,join,posix} from "node:path";
+import {fileURLToPath} from "node:url";
 import helper from "./paired_agent.py";
 import bridge from "./local_kernel.py";
 
@@ -77,7 +78,12 @@ export async function openTab(host, workspace, path) {
     try {await writeFile(file,JSON.stringify(locator),{flag:"wx",mode:0o600});}
     catch(error){if(error.code!=="EEXIST")throw error;}
   }
-  return call("local",["plugin","open","local.jupyter-workbook","--editor",file]);
+  // Installed workers live in <plugin key>/<content hash>/kernel.mjs.
+  // A development checkout has no installed key and uses the local namespace.
+  const installKey = basename(fileURLToPath(new URL("../", import.meta.url)));
+  const keyForEditor = /^[a-z0-9][a-z0-9-]*\.jupyter-workbook$/.test(installKey)
+    ? installKey : "local.jupyter-workbook";
+  return call("local",["plugin","open",keyForEditor,"--editor",file]);
 }
 const pack = v => deflateSync(Buffer.from(JSON.stringify(v))).toString("base64");
 

@@ -10,13 +10,15 @@ Open a Jupyter notebook in an Orca SSH workspace, pick the project’s Python, a
 
 ## Install and run a cell
 
-Run these commands on the computer with Orca Desktop. The repository includes the built plugin.
+[Orca community directory](https://orca.dev/plugins/Axl-zhang/OrcaNote)
+
+Install the latest release on the computer running Orca Desktop.
 
 ```sh
-git clone https://github.com/Axl-zhang/OrcaNote.git
-cd OrcaNote
-orca plugin install ./jupyter-notebook --json
+orca plugin install Axl-zhang/OrcaNote --json
 ```
+
+The GitHub and community installs use `axl-zhang.jupyter-workbook`. If you already use the folder install (`local.jupyter-workbook`), keep only one copy enabled.
 
 On first install, review the permissions and run the command Orca prints with `--approve`. The plugin requires Orca 1.4.291 or later and has been tested on Windows with Orca 1.4.301.
 
@@ -97,4 +99,5 @@ npm run build
 orca plugin validate ./jupyter-notebook --json
 npm test
 npm run test:kernel
+node tests/verify-plugin-key.mjs
 ```
